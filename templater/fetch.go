@@ -1,4 +1,4 @@
-// Copyright (C) 2016-2019  Vincent Ambo <mail@tazj.in>
+// Copyright (C) 2026  Ken Key
 //
 // This file is part of Kontemplate.
 //
