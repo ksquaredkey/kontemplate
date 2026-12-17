@@ -196,6 +196,7 @@ func templateFuncs(c *context.Context, rs *context.ResourceSet) template.FuncMap
 		return output, nil
 	}
 	m["lookupIPAddr"] = GetIPsFromDNS
+	m["fetchJSON"] = FetchJSON
 	m["insertFile"] = func(file string) (string, error) {
 		data, err := ioutil.ReadFile(path.Join(rs.Path, file))
 		if err != nil {

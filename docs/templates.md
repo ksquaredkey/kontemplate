@@ -72,7 +72,7 @@ right.
 
 Some template functions come from Go's standard library and are listed in the
 [Go documentation][]. In addition the functions declared by [sprig][] are
-available in kontemplate, as well as five custom functions:
+available in kontemplate, as well as these custom functions:
 
 * `json`: Encodes any supplied data structure as JSON.
 * `gitHEAD`: Retrieves the commit hash at Git `HEAD`.
@@ -81,6 +81,10 @@ available in kontemplate, as well as five custom functions:
   set folder as a string.
 * `insertTemplate`: Insert the contents of the given template in the resource
   set folder as a string.
+* `lookupIPAddr`: Looks up the IP addresses of the given host name in DNS.
+* `fetchJSON`: Fetches the given `http` or `https` URL with a `GET` request and
+  returns the parsed JSON body, so it can be used like imported values (see
+  [Fetching JSON over HTTP](#fetching-json-over-http)).
 
 ## Examples:
 
@@ -103,6 +107,39 @@ certKeyPath: my-website/cert-key
 {{ gitHEAD }}
 -> Returns the Git commit hash at HEAD.
 ```
+
+## Fetching JSON over HTTP
+
+`fetchJSON` takes one URL and returns the decoded JSON response. Objects become
+maps and numbers become floats, exactly as with data imported from YAML or JSON
+value files, so a fetched value can replace an imported one without changing
+the rest of the template:
+
+```
+# With the value inventory_url: https://inventory.example.com
+
+{{- $hrr := fetchJSON (printf "%s/api/v1/recorders/%s" .inventory_url $name) }}
+{{ index $hrr "services" "a" "hrr_id" }}
+```
+
+Templating fails, naming the URL, if:
+
+* the URL scheme is not `http` or `https`;
+* the response status is anything other than `200` (redirects are **not**
+  followed; the error shows the redirect's `Location`, and for other statuses
+  the start of the response body);
+* the body is empty, is not valid JSON, is JSON `null`, or exceeds 10 MiB;
+* the request fails or takes longer than the timeout.
+
+The timeout is 10 seconds per request, body included. Set the environment
+variable `KONTEMPLATE_FETCH_TIMEOUT` to a Go duration (for example `3s` or
+`1m`) to change it; an unparsable value makes every `fetchJSON` call fail.
+
+Each URL is fetched at most once per kontemplate run: successful responses are
+remembered for the rest of the run (failures are not), and every call returns a
+fresh copy, so modifying a result (for example with sprig's `set`) never affects
+another call. No authentication headers are sent; requests carry
+`Accept: application/json` and `User-Agent: kontemplate`.
 
 ## Conditionals & ranges
 

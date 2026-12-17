@@ -137,7 +137,7 @@ func templateIntoDirectory(outputDir *string, rs templater.RenderedResourceSet) 
 			app.Fatalf("Could not create file %s: %v\n", filename, err)
 		}
 
-		_, err = fmt.Fprintf(file, r.Rendered)
+		_, err = fmt.Fprint(file, r.Rendered)
 		if err != nil {
 			app.Fatalf("Error writing file %s: %v\n", filename, err)
 		}
