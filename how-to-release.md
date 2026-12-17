@@ -18,6 +18,12 @@ readonly VERSION="1.11.1-${GIT_HASH}"
 
 Replace `1.11.1` with the new release version.
 
+Also update the `version` constant in `main.go` (it is what `kontemplate version` prints):
+
+```go
+const version string = "1.11.1"
+```
+
 ### 2. Update `CHANGELOG.md`
 
 Add a section for the new version at the top of `CHANGELOG.md`.
@@ -25,7 +31,7 @@ Add a section for the new version at the top of `CHANGELOG.md`.
 ### 3. Commit the version bump
 
 ```bash
-git add build-release.sh CHANGELOG.md
+git add build-release.sh main.go CHANGELOG.md
 git commit -m "release: Create vX.Y.Z"
 ```
 
