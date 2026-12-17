@@ -1,0 +1,1 @@
+{{ $r := fetchJSON .url }}{{ index $r "services" "a" "hrr_id" }}

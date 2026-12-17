@@ -1,5 +1,24 @@
 # Changelog
 
+## v1.12.0 (unreleased)
+
+### New Features
+
+- **`fetchJSON` template function** — `fetchJSON URL` performs an HTTP(S) `GET` and returns the
+  parsed JSON body, with the same value types as imported YAML/JSON data (maps, `float64`
+  numbers). Only `200` responses are accepted; redirects are not followed; the body must be
+  non-empty, non-`null` JSON of at most 10 MiB. The timeout is 10 s per request, overridable with
+  `KONTEMPLATE_FETCH_TIMEOUT`. Successful responses are memoised per run by URL, and each call
+  returns a fresh copy. See `docs/templates.md`.
+
+### Bug Fixes
+
+- **`template -o DIR` no longer mangles `%`** — rendered resources were written with
+  `fmt.Fprintf` as the format string, so any `%` in the output was expanded as a verb. They are
+  now written verbatim. (This also fixes `go vet` / `go test` failing on Go 1.24+.)
+
+---
+
 ## v1.11.1 (2026-06-12)
 
 ### Bug Fixes
