@@ -3,16 +3,16 @@
 class Kontemplate < Formula
   desc "Kontemplate - Extremely simple Kubernetes resource templates"
   homepage "https://github.com/ksquaredkey/kontemplate"
-  version "kontemplate-1.12.0-2aa92ce"
+  version "kontemplate-1.13.0-3f5def4"
 
   on_intel do
-    url "https://github.com/ksquaredkey/kontemplate/releases/download/v1.12.0/kontemplate-1.12.0-2aa92ce-darwin-amd64.tar.gz"
-    sha256 "7bd81dd9e16896a4c2ae69bcecdd5dfa1540e997f505d0ebccb8820872340570"
+    url "https://github.com/ksquaredkey/kontemplate/releases/download/v1.13.0/kontemplate-1.13.0-3f5def4-darwin-amd64.tar.gz"
+    sha256 "ebb04292c43c0ff8a9d79647ba82c7b5f1d4595692e449239208cc1ec13ec750"
   end
 
   on_arm do
-    url "https://github.com/ksquaredkey/kontemplate/releases/download/v1.12.0/kontemplate-1.12.0-2aa92ce-darwin-arm64.tar.gz"
-    sha256 "515dc354068da2e6e55f390cf244421be33e06bce8ed715482dc540f304a44ce"
+    url "https://github.com/ksquaredkey/kontemplate/releases/download/v1.13.0/kontemplate-1.13.0-3f5def4-darwin-arm64.tar.gz"
+    sha256 "700ec5a1ff8a9699175035fa1801df602520e86cb573a73c61df22da3814d8a5"
   end
 
   def install
