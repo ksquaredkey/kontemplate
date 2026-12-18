@@ -15,8 +15,9 @@
 
 ### New Features
 
-- **`delete --dry-run` and `--server`** — mirror `apply`: `--dry-run` passes
-  `--dry-run=client` to kubectl, and `--dry-run --server` passes `--dry-run=server`.
+- **Dry run for `delete`** — `kontemplate delete --dry-run` shows what would be deleted without
+  deleting anything. Add `--server` to have the cluster evaluate the dry run instead of the
+  client. These are the same flags that `apply` already has.
 
 ---
 
