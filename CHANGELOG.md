@@ -1,6 +1,6 @@
 # Changelog
 
-## v1.13.0 (unreleased)
+## v1.13.0 (2026-12-17)
 
 ### Changed Behaviour
 
