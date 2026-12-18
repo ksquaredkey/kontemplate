@@ -4,20 +4,29 @@
 
 ### Changed Behaviour
 
-- **`delete` now deletes in reverse order by default.** Resource sets, the files in each set, and
-  the YAML documents in each file are passed to kubectl in the reverse of the order used by
-  `apply` and `create`, so resources are removed in the opposite order to their creation (custom
-  resources before their operator, a Namespace last). Pass `--no-reverse` for the previous
-  template order. Between resource sets the order is strict, because each set is a separate
-  `kubectl delete` that kontemplate waits for; within one set, kubectl requests all the deletes
-  in order and then waits for them all, so the order there is the order of the requests, not of
-  their completion. See "Delete order" in `README.md`.
+- **`delete` now runs in reverse order.** Whatever `apply` creates last, `delete` removes first,
+  so a Namespace goes last and custom resources go before their operator.
 
-### New Features
+  The reversal applies at every level:
 
-- **Dry run for `delete`** — `kontemplate delete --dry-run` shows what would be deleted without
-  deleting anything. Add `--server` to have the cluster evaluate the dry run instead of the
-  client. These are the same flags that `apply` already has.
+  1. resource sets, in the reverse of their order in the cluster file;
+  2. the files in each resource set;
+  3. the YAML documents in each file.
+
+  One limit: within a single resource set, kubectl sends all the delete requests in that order
+  but does not wait for one to finish before sending the next. Between resource sets the order
+  is strict, because kontemplate waits for each set to finish. See "Delete order" in
+  `README.md`.
+
+### New `delete` Flags
+
+| Flag | Purpose |
+|---|---|
+| `--no-reverse` | Delete in the old order (the same order as `apply`), as kontemplate did up to v1.12.0. |
+| `--dry-run` | Show what would be deleted, and in which order, without deleting anything. |
+| `--dry-run --server` | The same, but the cluster evaluates the dry run instead of the client. |
+
+`--dry-run` and `--server` work the same way as they do for `apply`.
 
 ---
 
