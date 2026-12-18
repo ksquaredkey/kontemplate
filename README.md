@@ -158,7 +158,7 @@ Commands:
   replace <file>
     Template resources and pass to 'kubectl replace'
 
-  delete <file>
+  delete [<flags>] <file>
     Template resources and pass to 'kubectl delete'
 
   create <file>
@@ -185,14 +185,38 @@ kontemplate apply example/prod-cluster.yaml
 # a Server-Side Apply:
 kontemplate apply example/prod-cluster.yaml --ssa
 
-# Finally clean up when the resource is no longer needed
+# Finally clean up when the resource is no longer needed.  A dry-run first
+# (add --server for a server-side dry-run) shows what would be deleted:
+kontemplate delete example/prod-cluster.yaml -i some-api --dry-run --server
 kontemplate delete example/prod-cluster.yaml -i some-api
 
-# If there are multiple resources, such as a Namespace, that was deleted first
-# you may need to tell kubectl to ignore missing resources and continue
+# If some resources are already gone (for example removed along with their
+# Namespace), tell kubectl to ignore missing resources and continue
 # cleaning up the rest.
 kontemplate delete example/prod-cluster.yaml -i some-api --ignore
 ```
+
+### Delete order
+
+`kontemplate delete` deletes in the **reverse** of the order in which `apply` and `create` pass
+resources to kubectl, so that things are removed in the opposite order to the one in which they
+were created (custom resources before their operator, a Deployment before its ConfigMap, a
+Namespace last).  The order is reversed at three levels:
+
+1. **Resource sets**: the last `include:` entry (after nested includes are flattened) goes first.
+2. **Files in a resource set**: reverse alphabetical order.
+3. **Documents in a file**: the last YAML document in a file goes first.  Files are split on
+   `---` lines at column 0; documents with nothing but comments are dropped.
+
+Pass `--no-reverse` to delete in template order, as kontemplate did before v1.13.0.
+
+Each resource set is passed to one `kubectl delete` process, and kontemplate waits for it to
+finish before it starts the next set, so the order **between** resource sets is strict.  **Within**
+a resource set, kubectl sends all the delete requests in order and only then waits for all the
+objects to disappear.  So inside one set the reversed order decides when each delete is
+*requested*, not when it *completes*: an operator deleted in the same set as its custom resources
+can be gone before it has removed their finalizers.  Keep an operator (or CRD) and its custom
+resources in separate resource sets when that matters.
 
 Check out the feature list and the individual feature documentation above. Then you should be good to go!
 

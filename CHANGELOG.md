@@ -1,5 +1,35 @@
 # Changelog
 
+## v1.13.0 (unreleased)
+
+### Changed Behaviour
+
+- **`delete` now runs in reverse order.** Whatever `apply` creates last, `delete` removes first,
+  so a Namespace goes last and custom resources go before their operator.
+
+  The reversal applies at every level:
+
+  1. resource sets, in the reverse of their order in the cluster file;
+  2. the files in each resource set;
+  3. the YAML documents in each file.
+
+  One limit: within a single resource set, kubectl sends all the delete requests in that order
+  but does not wait for one to finish before sending the next. Between resource sets the order
+  is strict, because kontemplate waits for each set to finish. See "Delete order" in
+  `README.md`.
+
+### New `delete` Flags
+
+| Flag | Purpose |
+|---|---|
+| `--no-reverse` | Delete in the old order (the same order as `apply`), as kontemplate did up to v1.12.0. |
+| `--dry-run` | Show what would be deleted, and in which order, without deleting anything. |
+| `--dry-run --server` | The same, but the cluster evaluates the dry run instead of the client. |
+
+`--dry-run` and `--server` work the same way as they do for `apply`.
+
+---
+
 ## v1.12.0 (2026-12-17)
 
 ### New Features
