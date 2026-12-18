@@ -54,9 +54,12 @@ var (
 	replace     = app.Command("replace", "Template resources and pass to 'kubectl replace'")
 	replaceFile = replace.Arg("file", "Cluster configuration file to use").Required().String()
 
-	delete       = app.Command("delete", "Template resources and pass to 'kubectl delete'")
-	deleteFile   = delete.Arg("file", "Cluster configuration file to use").Required().String()
-	deleteIgnore = delete.Flag("ignore", "Ignore missing resources").Default("false").Bool()
+	delete        = app.Command("delete", "Template resources and pass to 'kubectl delete'")
+	deleteFile    = delete.Arg("file", "Cluster configuration file to use").Required().String()
+	deleteIgnore  = delete.Flag("ignore", "Ignore missing resources").Default("false").Bool()
+	deleteReverse = delete.Flag("reverse", "Delete in reverse order: resource sets, files, and documents (use --no-reverse for template order)").Default("true").Bool()
+	deleteDryRun  = delete.Flag("dry-run", "Print remote operations without executing them").Default("false").Bool()
+	deleteServer  = delete.Flag("server", "Perform a server-side dry-run (default is client)").Default("false").Bool()
 
 	create     = app.Command("create", "Template resources and pass to 'kubectl create'")
 	createFile = create.Arg("file", "Cluster configuration file to use").Required().String()
@@ -144,8 +147,8 @@ func templateIntoDirectory(outputDir *string, rs templater.RenderedResourceSet) 
 	}
 }
 
-func dryrun() string {
-	if *applyServer {
+func dryrun(server bool) string {
+	if server {
 		return "--dry-run=server"
 	}
 	return "--dry-run=client"
@@ -156,7 +159,7 @@ func applyCommand() {
 	var kubectlArgs = []string{"apply", "-f", "-"}
 
 	if *applyDryRun {
-		kubectlArgs = append(kubectlArgs, dryrun())
+		kubectlArgs = append(kubectlArgs, dryrun(*applyServer))
 	}
 
 	if *applySSA {
@@ -183,6 +186,15 @@ func deleteCommand() {
 
 	if *deleteIgnore {
 		args = append(args, "--ignore-not-found=true")
+	}
+
+	if *deleteDryRun {
+		args = append(args, dryrun(*deleteServer))
+	}
+
+	if *deleteReverse {
+		reversed := templater.ReverseForDelete(*resources)
+		resources = &reversed
 	}
 
 	if err := runKubectlWithResources(ctx, &args, resources); err != nil {

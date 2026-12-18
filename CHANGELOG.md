@@ -1,5 +1,25 @@
 # Changelog
 
+## v1.13.0 (unreleased)
+
+### Changed Behaviour
+
+- **`delete` now deletes in reverse order by default.** Resource sets, the files in each set, and
+  the YAML documents in each file are passed to kubectl in the reverse of the order used by
+  `apply` and `create`, so resources are removed in the opposite order to their creation (custom
+  resources before their operator, a Namespace last). Pass `--no-reverse` for the previous
+  template order. Between resource sets the order is strict, because each set is a separate
+  `kubectl delete` that kontemplate waits for; within one set, kubectl requests all the deletes
+  in order and then waits for them all, so the order there is the order of the requests, not of
+  their completion. See "Delete order" in `README.md`.
+
+### New Features
+
+- **`delete --dry-run` and `--server`** — mirror `apply`: `--dry-run` passes
+  `--dry-run=client` to kubectl, and `--dry-run --server` passes `--dry-run=server`.
+
+---
+
 ## v1.12.0 (2026-12-17)
 
 ### New Features
